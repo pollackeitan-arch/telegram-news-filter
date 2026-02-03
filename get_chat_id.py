@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
 """
-סקריפט חד-פעמי למציאת Chat ID של קבוצה
-הוראות:
-1. הוסף את הבוט לקבוצה "News filter"
-2. שלח הודעה כלשהי בקבוצה
-3. הרץ את הסקריפט הזה
+Script to find Chat ID of a group
+Instructions:
+1. Add the bot to the "News filter" group
+2. Send a message in the group
+3. Run this script
 """
 
 import os
-import asyncio
+import sys
+
+# Fix Windows encoding
+if sys.platform == 'win32':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 from telegram import Update
 from telegram.ext import Application, MessageHandler, filters, ContextTypes
 
 BOT_TOKEN = os.environ.get('BOT_TOKEN')
 
 async def print_chat_info(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """הדפסת מידע על הצ'אט"""
+    """Print chat information"""
     chat = update.effective_chat
     message = update.message or update.channel_post
 
     print("\n" + "=" * 50)
-    print("נמצא צ'אט!")
+    print("Chat found!")
     print("=" * 50)
     print(f"Chat ID: {chat.id}")
     print(f"Chat Type: {chat.type}")
@@ -28,29 +33,31 @@ async def print_chat_info(update: Update, context: ContextTypes.DEFAULT_TYPE):
     print(f"Chat Username: @{chat.username}" if chat.username else "Chat Username: N/A")
 
     if message:
-        print(f"\nהודעה מ: {message.from_user.first_name if message.from_user else 'Unknown'}")
-        print(f"תוכן: {message.text or message.caption or '[מדיה]'}")
+        user_name = message.from_user.first_name if message.from_user else 'Unknown'
+        print(f"\nMessage from: {user_name}")
+        content = message.text or message.caption or '[media]'
+        print(f"Content: {content}")
 
     print("=" * 50)
-    print(f"\n✅ העתק את ה-Chat ID הזה: {chat.id}")
-    print("\nהוסף אותו למשתני הסביבה:")
+    print(f"\n>>> Copy this Chat ID: {chat.id}")
+    print("\nAdd it to environment variables:")
     print(f"TARGET_CHAT_ID={chat.id}")
     print("\n" + "=" * 50)
 
 def main():
     if not BOT_TOKEN:
-        print("❌ שגיאה: חסר BOT_TOKEN!")
-        print("הגדר את משתנה הסביבה BOT_TOKEN")
-        print("לדוגמה: set BOT_TOKEN=your_token_here")
+        print("ERROR: Missing BOT_TOKEN!")
+        print("Set the BOT_TOKEN environment variable")
+        print("Example: set BOT_TOKEN=your_token_here")
         return
 
-    print("🔍 מחפש צ'אטים...")
-    print("📝 שלח הודעה בקבוצת 'News filter' כדי לקבל את ה-Chat ID")
-    print("לחץ Ctrl+C לסיום\n")
+    print("Searching for chats...")
+    print("Send a message in the 'News filter' group to get the Chat ID")
+    print("Press Ctrl+C to exit\n")
 
     application = Application.builder().token(BOT_TOKEN).build()
 
-    # האזנה לכל סוגי ההודעות
+    # Listen to all message types
     application.add_handler(
         MessageHandler(
             filters.ALL,
